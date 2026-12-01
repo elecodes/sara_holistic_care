@@ -29,14 +29,14 @@ Crafted according to the **Earthy Botanical & Warm Clay** palette and refined vi
 1. **Top Notice Bar**: Clarifies the 2026 Montreal clinical practicum with zero financial friction.
 2. **Navigation**: Wordmark, core anchor links, trilingual indicator (`English • Français • Español`), and "Book Free Session" action.
 3. **Hero Section**: Editorial headline, subheadline, 3 core trust points (*100% Free*, *Microsoft Teams*, *Single-Remedy Focus*), and an authentic portrait card of Sara (`assets/images/sarita_homeopathy.jpg`).
-4. **About Sara**: Her background as a Mexican native in Montreal, mother of two, completing dual Naturopathy & Homeopathy diplomas, with honest rationale for free student practicum sessions.
+4. **About Sara**: Her background as a Mexican native in Montreal, mother of two, completing dual Naturopathy & Homeopathy diplomas, Classical Homeopathy principles overview, and honest rationale for free student practicum sessions.
 5. **What is First-Aid Homeopathy?**: Clear 3-card categorization:
    - Physical Injuries & Surgical Recovery (tooth extractions, cuts, burns, sprains, bruises).
    - Sudden Acute Onsets (insect/animal stings, mild food intolerance, sudden draft/chill reactions).
    - Acute Side Effects & Supportive Care (post-treatment malaise, seasonal fatigue, eye strain).
    - **Emergency Medical Notice**: High-visibility disclaimer emphasizing that homeopathy is complementary and never a substitute for 911 / Emergency Room care.
 6. **How It Works**: 3-step visual sequence (60-min intake call, personalized OTC remedy guidance, 15-min follow-up check-in).
-7. **Interactive Booking & Intake Form**: Captures name, email, phone, language preference, time slots, acute challenge description, and mandatory educational consent, submitting directly via FormSubmit AJAX (with CC notification, honeypot spam protection, loading/error states, and a unique Case ID confirmation view).
+7. **Interactive Booking & Intake Form**: Captures name, email, phone, language preference, time slots, acute challenge description, and mandatory educational consent, submitting directly via FormSubmit AJAX to `saraco5@yahoo.com` (table-formatted email delivery, honeypot spam protection, loading/error states, and a unique Case ID confirmation view; requires a one-time FormSubmit activation click on the first submission).
 8. **Interactive FAQ**: Accordion answering why sessions are free, remedy purchasing at local Montreal pharmacies (Jean Coutu/Pharmaprix), remote clients, and preparation.
 9. **Footer**: Quebec complementary practice notice, direct contact email (`saraco5@yahoo.com`), and Montreal community recognition.
 

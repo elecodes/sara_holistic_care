@@ -100,7 +100,7 @@ export default function App() {
     };
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/gelenmp@gmail.com', {
+      const response = await fetch('https://formsubmit.co/ajax/saraco5@yahoo.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -125,7 +125,7 @@ export default function App() {
       const message = err instanceof Error ? err.message : '';
       setSubmitError(
         message.toLowerCase().includes('activation')
-          ? 'This form is awaiting email activation at gelenmp@gmail.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
+          ? 'This form is awaiting email activation at saraco5@yahoo.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
           : "We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly."
       );
     } finally {
@@ -700,7 +700,7 @@ export default function App() {
               <form
                 name="consultation"
                 method="POST"
-                action="https://formsubmit.co/gelenmp@gmail.com"
+                action="https://formsubmit.co/saraco5@yahoo.com"
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
