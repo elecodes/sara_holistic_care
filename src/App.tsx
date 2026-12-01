@@ -82,12 +82,9 @@ export default function App() {
     setSubmitError(null);
     setIsSubmitting(true);
 
-    const botField = String(new FormData(e.currentTarget).get('bot-field') ?? '');
+    const honeyValue = String(new FormData(e.currentTarget).get('_honey') ?? '');
     const generatedCaseId = 'MTL-2026-' + Math.floor(1000 + Math.random() * 9000);
-    const body = new URLSearchParams({
-      'form-name': 'consultation',
-      subject: 'New Homeopathy Consultation Request (%{submissionId})',
-      'bot-field': botField,
+    const payload = {
       caseId: generatedCaseId,
       fullName: formData.fullName,
       email: formData.email,
@@ -95,18 +92,27 @@ export default function App() {
       preferredLang: formData.preferredLang,
       timeSlot: formData.timeSlot,
       symptoms: formData.symptoms,
-      consent: formData.consent ? 'yes' : 'no'
-    }).toString();
+      consent: formData.consent ? 'yes' : 'no',
+      _subject: `New Homeopathy Consultation Request (${generatedCaseId})`,
+      _cc: 'gelenmp@gmail.com',
+      _template: 'table',
+      _captcha: 'false',
+      _honey: honeyValue
+    };
 
     try {
-      const response = await fetch('/', {
+      const response = await fetch('https://formsubmit.co/ajax/saraco5@yahoo.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
       });
 
-      if (!response.ok) {
-        throw new Error('Form submission failed');
+      const data: { success?: string | boolean; message?: string } = await response.json().catch(() => ({}));
+      if (!response.ok || String(data.success) !== 'true') {
+        throw new Error(typeof data.message === 'string' && data.message ? data.message : 'Form submission failed');
       }
 
       setCaseId(generatedCaseId);
@@ -116,8 +122,13 @@ export default function App() {
       if (bookingSection) {
         bookingSection.scrollIntoView({ behavior: 'smooth' });
       }
-    } catch {
-      setSubmitError("We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly.");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      setSubmitError(
+        message.toLowerCase().includes('activation')
+          ? 'This form is awaiting email activation at saraco5@yahoo.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
+          : "We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly."
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -690,18 +701,14 @@ export default function App() {
               <form
                 name="consultation"
                 method="POST"
-                data-netlify="true"
-                data-netlify-honeypot="bot-field"
+                action="https://formsubmit.co/saraco5@yahoo.com"
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
-                <input type="hidden" name="form-name" value="consultation" />
-                <input type="hidden" name="subject" value="New Homeopathy Consultation Request (%{submissionId})" />
-                <input type="hidden" name="caseId" value={caseId} />
                 <p className="hidden" aria-hidden="true">
                   <label>
                     Don’t fill this out if you’re human:{' '}
-                    <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                    <input type="text" name="_honey" tabIndex={-1} autoComplete="off" />
                   </label>
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

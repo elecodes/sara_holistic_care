@@ -36,7 +36,7 @@ Crafted according to the **Earthy Botanical & Warm Clay** palette and refined vi
    - Acute Side Effects & Supportive Care (post-treatment malaise, seasonal fatigue, eye strain).
    - **Emergency Medical Notice**: High-visibility disclaimer emphasizing that homeopathy is complementary and never a substitute for 911 / Emergency Room care.
 6. **How It Works**: 3-step visual sequence (60-min intake call, personalized OTC remedy guidance, 15-min follow-up check-in).
-7. **Interactive Booking & Intake Form**: Captures name, email, phone, language preference, time slots, acute challenge description, and mandatory educational consent, submitting directly to Netlify Forms via AJAX (with honeypot spam protection, loading/error states, and a unique Case ID confirmation view).
+7. **Interactive Booking & Intake Form**: Captures name, email, phone, language preference, time slots, acute challenge description, and mandatory educational consent, submitting directly via FormSubmit AJAX (with CC notification, honeypot spam protection, loading/error states, and a unique Case ID confirmation view).
 8. **Interactive FAQ**: Accordion answering why sessions are free, remedy purchasing at local Montreal pharmacies (Jean Coutu/Pharmaprix), remote clients, and preparation.
 9. **Footer**: Quebec complementary practice notice, direct contact email (`saraco5@yahoo.com`), and Montreal community recognition.
 
