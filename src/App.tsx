@@ -94,14 +94,13 @@ export default function App() {
       symptoms: formData.symptoms,
       consent: formData.consent ? 'yes' : 'no',
       _subject: `New Homeopathy Consultation Request (${generatedCaseId})`,
-      _cc: 'gelenmp@gmail.com',
       _template: 'table',
       _captcha: 'false',
       _honey: honeyValue
     };
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/saraco5@yahoo.com', {
+      const response = await fetch('https://formsubmit.co/ajax/gelenmp@gmail.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -126,7 +125,7 @@ export default function App() {
       const message = err instanceof Error ? err.message : '';
       setSubmitError(
         message.toLowerCase().includes('activation')
-          ? 'This form is awaiting email activation at saraco5@yahoo.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
+          ? 'This form is awaiting email activation at gelenmp@gmail.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
           : "We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly."
       );
     } finally {
@@ -701,7 +700,7 @@ export default function App() {
               <form
                 name="consultation"
                 method="POST"
-                action="https://formsubmit.co/saraco5@yahoo.com"
+                action="https://formsubmit.co/gelenmp@gmail.com"
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
