@@ -38,7 +38,7 @@ Crafted according to the **Earthy Botanical & Warm Clay** palette and refined vi
 6. **How It Works**: 3-step visual sequence (60-min intake call, personalized OTC remedy guidance, 15-min follow-up check-in).
 7. **Interactive Booking & Intake Form**: Captures name, email, phone, language preference, time slots, acute challenge description, and mandatory educational consent, with an instant confirmation view.
 8. **Interactive FAQ**: Accordion answering why sessions are free, remedy purchasing at local Montreal pharmacies (Jean Coutu/Pharmaprix), remote clients, and preparation.
-9. **Footer**: Quebec complementary practice notice, direct contact email (`sara.homeopathy.mtl@gmail.com`), and Montreal community recognition.
+9. **Footer**: Quebec complementary practice notice, direct contact email (`saraco5@yahoo.com`), and Montreal community recognition.
 
 ---
 

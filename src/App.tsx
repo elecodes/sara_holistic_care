@@ -338,11 +338,28 @@ export default function App() {
 
               <div className="space-y-4 text-base text-charcoal leading-relaxed">
                 <p>
-                  Bonjour and hola! I’m Sara. Originally from Mexico, Montreal has been my home for years. As a mother of two growing children, my calling toward natural health was sparked right at our kitchen table—navigating childhood bumps, dental visits, sports sprains, and seasonal chills.
+                  Bonjour and hola! I’m Sara. Originally from Mexico, Montreal has been my home for years. As a mother of two growing children, my calling toward natural health was sparked right at our kitchen table, navigating childhood bumps.
                 </p>
                 <p>
                   I am completing advanced professional certifications in Naturopathy and Classical Homeopathy at an accredited Quebec institute. Homeopathy fascinated me because it does not attempt to fight the body like an enemy; it offers gentle micro-stimuli that catalyze your system's natural vitality to recover rapidly.
                 </p>
+
+                {/* Classical Homeopathy Principles */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-alabaster border border-linen-dark/80 space-y-2.5">
+                  <h3 className="font-serif text-xl font-bold text-laurel tracking-wide">Homeopathy</h3>
+                  <p className="text-sm sm:text-base text-charcoal leading-relaxed">
+                    A holistic medicine, conceived in 1796, by German Physician Samuel Hahnemann,
+                  </p>
+                  <p className="text-sm sm:text-base text-terracotta-dark font-serif italic border-l-2 border-terracotta pl-3 my-1">
+                    The highest ideal of cure is the rapid gentle and permanent restoration of health.
+                  </p>
+                  <p className="text-sm sm:text-base text-charcoal leading-relaxed">
+                    Homeopathy targets the internal misattunement that is outwardly expressed as disease.
+                  </p>
+                  <p className="text-sm sm:text-base text-charcoal leading-relaxed">
+                    Using similars, “like cure like”, all essences are found in nature, using a single remedy, at the minimum dose.
+                  </p>
+                </div>
                 <p>
                   <strong className="text-laurel">Why are these sessions free?</strong> To earn my clinical graduation credentials, I am required to complete real-world case studies under educational supervision. By reserving a consultation, you receive 100% focused, dedicated, and complimentary care, while directly helping me achieve my clinical degree.
                 </p>
@@ -842,9 +859,9 @@ export default function App() {
               <p className="text-xs text-linen">
                 Questions regarding practicum availability or case suitability?
               </p>
-              <a href="mailto:sara.homeopathy.mtl@gmail.com" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-tint hover:text-white underline underline-offset-4 transition-colors">
+              <a href="mailto:saraco5@yahoo.com" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-tint hover:text-white underline underline-offset-4 transition-colors">
                 <Mail className="w-4 h-4" />
-                sara.homeopathy.mtl@gmail.com
+                saraco5@yahoo.com
               </a>
               <p className="text-xs text-sage">
                 Microsoft Teams links sent upon booking confirmation.
