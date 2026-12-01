@@ -759,7 +759,13 @@
           </div>
 
           <!-- Active Intake Form -->
-          <form id="consultationForm" class="space-y-6">
+          <form id="consultationForm" name="consultation" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" class="space-y-6">
+            <input type="hidden" name="form-name" value="consultation">
+            <input type="hidden" name="subject" value="New Homeopathy Consultation Request (%{submissionId})">
+            <input type="hidden" name="caseId" id="caseIdInput" value="">
+            <p class="hidden" aria-hidden="true">
+              <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+            </p>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
               
@@ -871,6 +877,7 @@
                   type="checkbox" 
                   id="consent" 
                   name="consent" 
+                  value="yes" 
                   required 
                   class="mt-1 w-4 h-4 rounded text-laurel focus:ring-laurel"
                 >
@@ -880,13 +887,17 @@
               </label>
             </div>
 
+            <!-- Inline Error Container -->
+            <div id="bookingError" role="alert" class="hidden p-4 rounded-xl bg-terracotta/10 border border-terracotta/30 text-sm text-terracotta-dark"></div>
+
             <!-- Submit Button in Deep Laurel Green -->
             <div class="pt-4">
               <button 
                 type="submit" 
-                class="w-full py-4 px-6 rounded-2xl bg-laurel hover:bg-laurel-hover text-white font-semibold text-base transform hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2 group"
+                id="submitBookingBtn"
+                class="w-full py-4 px-6 rounded-2xl bg-laurel hover:bg-laurel-hover text-white font-semibold text-base transform hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>Schedule Your Free Consultation</span>
+                <span id="submitBookingLabel">Schedule Your Free Consultation</span>
                 <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                 </svg>
@@ -1160,36 +1171,98 @@
       });
     });
 
-    // 3. Interactive Booking Form & Simulated Confirmation
+    // 3. Interactive Booking Form & Netlify Forms Submission
     const consultationForm = document.getElementById('consultationForm');
     const bookingSuccess = document.getElementById('bookingSuccess');
+    const bookingError = document.getElementById('bookingError');
     const resetBookingBtn = document.getElementById('resetBookingBtn');
     const caseIdPreview = document.getElementById('caseIdPreview');
+    const caseIdInput = document.getElementById('caseIdInput');
+    const submitBookingBtn = document.getElementById('submitBookingBtn');
+    const submitBookingLabel = document.getElementById('submitBookingLabel');
+    let isSubmitting = false;
 
     if (consultationForm) {
-      consultationForm.addEventListener('submit', (e) => {
+      consultationForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        if (caseIdPreview) {
-          caseIdPreview.textContent = `MTL-2026-${randomNum}`;
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+
+        if (bookingError) {
+          bookingError.classList.add('hidden');
+          bookingError.textContent = '';
         }
 
-        consultationForm.classList.add('hidden');
-        bookingSuccess.classList.remove('hidden');
+        const caseId = 'MTL-2026-' + Math.floor(1000 + Math.random() * 9000);
+        if (caseIdInput) {
+          caseIdInput.value = caseId;
+        }
 
-        const bookingSection = document.getElementById('booking');
-        if (bookingSection) {
-          bookingSection.scrollIntoView({ behavior: 'smooth' });
+        if (submitBookingBtn) {
+          submitBookingBtn.disabled = true;
+        }
+        if (submitBookingLabel) {
+          submitBookingLabel.textContent = 'Sending request...';
+        }
+
+        try {
+          const response = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(new FormData(consultationForm)).toString(),
+          });
+
+          if (!response.ok) {
+            throw new Error('Form submission failed');
+          }
+
+          if (caseIdPreview) {
+            caseIdPreview.textContent = caseId;
+          }
+
+          consultationForm.classList.add('hidden');
+          if (bookingSuccess) {
+            bookingSuccess.classList.remove('hidden');
+          }
+
+          const bookingSection = document.getElementById('booking');
+          if (bookingSection) {
+            bookingSection.scrollIntoView({ behavior: 'smooth' });
+          }
+        } catch (error) {
+          if (bookingError) {
+            bookingError.textContent = "We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly.";
+            bookingError.classList.remove('hidden');
+          }
+        } finally {
+          isSubmitting = false;
+          if (submitBookingBtn) {
+            submitBookingBtn.disabled = false;
+          }
+          if (submitBookingLabel) {
+            submitBookingLabel.textContent = 'Schedule Your Free Consultation';
+          }
         }
       });
     }
 
     if (resetBookingBtn) {
       resetBookingBtn.addEventListener('click', () => {
-        consultationForm.reset();
-        bookingSuccess.classList.add('hidden');
-        consultationForm.classList.remove('hidden');
+        if (consultationForm) {
+          consultationForm.reset();
+          consultationForm.classList.remove('hidden');
+        }
+        if (bookingError) {
+          bookingError.classList.add('hidden');
+          bookingError.textContent = '';
+        }
+        if (caseIdInput) {
+          caseIdInput.value = '';
+        }
+        if (bookingSuccess) {
+          bookingSuccess.classList.add('hidden');
+        }
       });
     }
   </script>

@@ -46,19 +46,24 @@ const faqs: FaqItem[] = [
   }
 ];
 
+const initialFormData = {
+  fullName: '',
+  email: '',
+  phone: '',
+  preferredLang: 'English',
+  timeSlot: 'Morning',
+  symptoms: '',
+  consent: false
+};
+
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    language: 'English',
-    timeSlot: 'Morning',
-    symptoms: '',
-    consent: false
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [caseId, setCaseId] = useState('');
+  const [formData, setFormData] = useState(initialFormData);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
@@ -70,14 +75,59 @@ export default function App() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.consent) return;
-    setSubmitted(true);
-    const bookingSection = document.getElementById('booking');
-    if (bookingSection) {
-      bookingSection.scrollIntoView({ behavior: 'smooth' });
+    if (!formData.consent || isSubmitting) return;
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    const botField = String(new FormData(e.currentTarget).get('bot-field') ?? '');
+    const generatedCaseId = 'MTL-2026-' + Math.floor(1000 + Math.random() * 9000);
+    const body = new URLSearchParams({
+      'form-name': 'consultation',
+      subject: 'New Homeopathy Consultation Request (%{submissionId})',
+      'bot-field': botField,
+      caseId: generatedCaseId,
+      fullName: formData.fullName,
+      email: formData.email,
+      phone: formData.phone,
+      preferredLang: formData.preferredLang,
+      timeSlot: formData.timeSlot,
+      symptoms: formData.symptoms,
+      consent: formData.consent ? 'yes' : 'no'
+    }).toString();
+
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body
+      });
+
+      if (!response.ok) {
+        throw new Error('Form submission failed');
+      }
+
+      setCaseId(generatedCaseId);
+      setSubmitted(true);
+
+      const bookingSection = document.getElementById('booking');
+      if (bookingSection) {
+        bookingSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    } catch {
+      setSubmitError("We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly.");
+    } finally {
+      setIsSubmitting(false);
     }
+  };
+
+  const handleResetBooking = () => {
+    setSubmitted(false);
+    setSubmitError(null);
+    setCaseId('');
+    setFormData(initialFormData);
   };
 
   const toggleFaq = (index: number) => {
@@ -617,7 +667,7 @@ export default function App() {
                 <div className="bg-alabaster rounded-2xl p-5 max-w-md mx-auto text-left text-xs space-y-2.5 text-charcoal">
                   <div className="flex justify-between font-medium">
                     <span className="text-driftwood">Practicum Case ID:</span>
-                    <span className="text-laurel font-bold">MTL-2026-8472</span>
+                    <span className="text-laurel font-bold">{caseId}</span>
                   </div>
                   <div className="flex justify-between font-medium">
                     <span className="text-driftwood">Consultation Fee:</span>
@@ -629,14 +679,31 @@ export default function App() {
                   </div>
                 </div>
                 <button 
-                  onClick={() => setSubmitted(false)}
+                  type="button"
+                  onClick={handleResetBooking}
                   className="text-xs font-semibold text-terracotta hover:text-terracotta-dark underline underline-offset-4"
                 >
                   Submit another request or edit details
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form
+                name="consultation"
+                method="POST"
+                data-netlify="true"
+                data-netlify-honeypot="bot-field"
+                onSubmit={handleSubmit}
+                className="space-y-6"
+              >
+                <input type="hidden" name="form-name" value="consultation" />
+                <input type="hidden" name="subject" value="New Homeopathy Consultation Request (%{submissionId})" />
+                <input type="hidden" name="caseId" value={caseId} />
+                <p className="hidden" aria-hidden="true">
+                  <label>
+                    Don’t fill this out if you’re human:{' '}
+                    <input name="bot-field" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-charcoal mb-2">
@@ -687,8 +754,8 @@ export default function App() {
                       Preferred Language <span className="text-terracotta">*</span>
                     </label>
                     <select 
-                      name="language" 
-                      value={formData.language}
+                      name="preferredLang" 
+                      value={formData.preferredLang}
                       onChange={handleInputChange}
                       className="w-full px-4 py-3 rounded-xl bg-alabaster text-charcoal text-sm focus:outline-none focus:ring-2 focus:ring-laurel focus:bg-white transition-colors border-0"
                     >
@@ -760,12 +827,22 @@ export default function App() {
                   </label>
                 </div>
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="p-4 rounded-xl bg-terracotta/10 border border-terracotta/30 text-sm text-terracotta-dark"
+                  >
+                    {submitError}
+                  </div>
+                )}
+
                 <div className="pt-4">
                   <button 
                     type="submit" 
-                    className="w-full py-4 px-6 rounded-2xl bg-laurel hover:bg-laurel-hover text-white font-semibold text-base transform hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2 group"
+                    disabled={isSubmitting}
+                    className="w-full py-4 px-6 rounded-2xl bg-laurel hover:bg-laurel-hover text-white font-semibold text-base transform hover:-translate-y-0.5 transition-transform flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <span>Schedule Your Free Consultation</span>
+                    <span>{isSubmitting ? 'Sending request...' : 'Schedule Your Free Consultation'}</span>
                     <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                   </button>
                   <div className="mt-3 flex items-center justify-center gap-4 text-xs text-driftwood">
