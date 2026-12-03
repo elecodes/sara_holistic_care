@@ -99,14 +99,18 @@ export default function App() {
       _honey: honeyValue
     };
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
     try {
-      const response = await fetch('https://formsubmit.co/ajax/saraco5@yahoo.com', {
+      const response = await fetch('https://formsubmit.co/ajax/touchandchill111@gmail.com', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
 
       const data: { success?: string | boolean; message?: string } = await response.json().catch(() => ({}));
@@ -122,13 +126,18 @@ export default function App() {
         bookingSection.scrollIntoView({ behavior: 'smooth' });
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      setSubmitError(
-        message.toLowerCase().includes('activation')
-          ? 'This form is awaiting email activation at saraco5@yahoo.com. Please activate the FormSubmit email link first, or contact saraco5@yahoo.com directly.'
-          : "We couldn't submit your request right now. Please try again or email saraco5@yahoo.com directly."
-      );
+      if (err instanceof Error && err.name === 'AbortError') {
+        setSubmitError('The request timed out. Please try again or email touchandchill111@gmail.com directly.');
+      } else {
+        const message = err instanceof Error ? err.message : '';
+        setSubmitError(
+          message.toLowerCase().includes('activation')
+            ? 'This form is awaiting email activation at touchandchill111@gmail.com. Please activate the FormSubmit email link first, or contact touchandchill111@gmail.com directly.'
+            : "We couldn't submit your request right now. Please try again or email touchandchill111@gmail.com directly."
+        );
+      }
     } finally {
+      clearTimeout(timeoutId);
       setIsSubmitting(false);
     }
   };
@@ -700,7 +709,7 @@ export default function App() {
               <form
                 name="consultation"
                 method="POST"
-                action="https://formsubmit.co/saraco5@yahoo.com"
+                action="https://formsubmit.co/touchandchill111@gmail.com"
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
@@ -942,9 +951,9 @@ export default function App() {
               <p className="text-xs text-linen">
                 Questions regarding practicum availability or case suitability?
               </p>
-              <a href="mailto:saraco5@yahoo.com" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-tint hover:text-white underline underline-offset-4 transition-colors">
+              <a href="mailto:touchandchill111@gmail.com" className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-tint hover:text-white underline underline-offset-4 transition-colors">
                 <Mail className="w-4 h-4" />
-                saraco5@yahoo.com
+                touchandchill111@gmail.com
               </a>
               <p className="text-xs text-sage">
                 Microsoft Teams links sent upon booking confirmation.
