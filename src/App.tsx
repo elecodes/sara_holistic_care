@@ -82,40 +82,37 @@ export default function App() {
     setSubmitError(null);
     setIsSubmitting(true);
 
-    const honeyValue = String(new FormData(e.currentTarget).get('_honey') ?? '');
+    const botField = String(new FormData(e.currentTarget).get('bot-field') ?? '');
     const generatedCaseId = 'MTL-2026-' + Math.floor(1000 + Math.random() * 9000);
-    const payload = {
+    const body = new URLSearchParams({
+      'form-name': 'consultation',
+      subject: `New Homeopathy Consultation Request (${generatedCaseId})`,
       caseId: generatedCaseId,
+      'bot-field': botField,
       fullName: formData.fullName,
       email: formData.email,
       phone: formData.phone,
       preferredLang: formData.preferredLang,
       timeSlot: formData.timeSlot,
       symptoms: formData.symptoms,
-      consent: formData.consent ? 'yes' : 'no',
-      _subject: `New Homeopathy Consultation Request (${generatedCaseId})`,
-      _template: 'table',
-      _captcha: 'false',
-      _honey: honeyValue
-    };
+      consent: formData.consent ? 'yes' : 'no'
+    }).toString();
 
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch('https://formsubmit.co/ajax/touchandchill111@gmail.com', {
+      const response = await fetch('/', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          'Content-Type': 'application/x-www-form-urlencoded'
         },
-        body: JSON.stringify(payload),
+        body,
         signal: controller.signal
       });
 
-      const data: { success?: string | boolean; message?: string } = await response.json().catch(() => ({}));
-      if (!response.ok || String(data.success) !== 'true') {
-        throw new Error(typeof data.message === 'string' && data.message ? data.message : 'Form submission failed');
+      if (!response.ok) {
+        throw new Error('Form submission failed');
       }
 
       setCaseId(generatedCaseId);
@@ -126,16 +123,11 @@ export default function App() {
         bookingSection.scrollIntoView({ behavior: 'smooth' });
       }
     } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        setSubmitError('The request timed out. Please try again or email touchandchill111@gmail.com directly.');
-      } else {
-        const message = err instanceof Error ? err.message : '';
-        setSubmitError(
-          message.toLowerCase().includes('activation')
-            ? 'This form is awaiting email activation at touchandchill111@gmail.com. Please activate the FormSubmit email link first, or contact touchandchill111@gmail.com directly.'
-            : "We couldn't submit your request right now. Please try again or email touchandchill111@gmail.com directly."
-        );
-      }
+      setSubmitError(
+        err instanceof Error && err.name === 'AbortError'
+          ? 'The request timed out. Please try again or email touchandchill111@gmail.com directly.'
+          : "We couldn't submit your request right now. Please try again or email touchandchill111@gmail.com directly."
+      );
     } finally {
       clearTimeout(timeoutId);
       setIsSubmitting(false);
@@ -709,14 +701,18 @@ export default function App() {
               <form
                 name="consultation"
                 method="POST"
-                action="https://formsubmit.co/touchandchill111@gmail.com"
+                data-netlify="true"
+                data-netlify-honeypot="bot-field"
                 onSubmit={handleSubmit}
                 className="space-y-6"
               >
+                <input type="hidden" name="form-name" value="consultation" />
+                <input type="hidden" name="subject" value="New Homeopathy Consultation Request (%{submissionId})" />
+                <input type="hidden" name="caseId" value={caseId} />
                 <p className="hidden" aria-hidden="true">
                   <label>
                     Don’t fill this out if you’re human:{' '}
-                    <input type="text" name="_honey" tabIndex={-1} autoComplete="off" />
+                    <input type="text" name="bot-field" tabIndex={-1} autoComplete="off" />
                   </label>
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

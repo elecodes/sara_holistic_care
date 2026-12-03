@@ -759,9 +759,12 @@
           </div>
 
           <!-- Active Intake Form -->
-          <form id="consultationForm" name="consultation" method="POST" action="https://formsubmit.co/touchandchill111@gmail.com" class="space-y-6">
+          <form id="consultationForm" name="consultation" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" class="space-y-6">
+            <input type="hidden" name="form-name" value="consultation">
+            <input type="hidden" name="subject" value="New Homeopathy Consultation Request (%{submissionId})">
+            <input type="hidden" name="caseId" id="caseIdInput" value="">
             <p class="hidden" aria-hidden="true">
-              <label>Don’t fill this out if you’re human: <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+              <label>Don’t fill this out if you’re human: <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label>
             </p>
             
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -1168,12 +1171,13 @@
       });
     });
 
-    // 3. Interactive Booking Form & FormSubmit Submission
+    // 3. Interactive Booking Form & Netlify Forms Submission
     const consultationForm = document.getElementById('consultationForm');
     const bookingSuccess = document.getElementById('bookingSuccess');
     const bookingError = document.getElementById('bookingError');
     const resetBookingBtn = document.getElementById('resetBookingBtn');
     const caseIdPreview = document.getElementById('caseIdPreview');
+    const caseIdInput = document.getElementById('caseIdInput');
     const submitBookingBtn = document.getElementById('submitBookingBtn');
     const submitBookingLabel = document.getElementById('submitBookingLabel');
     let isSubmitting = false;
@@ -1191,6 +1195,9 @@
         }
 
         const caseId = 'MTL-2026-' + Math.floor(1000 + Math.random() * 9000);
+        if (caseIdInput) {
+          caseIdInput.value = caseId;
+        }
 
         if (submitBookingBtn) {
           submitBookingBtn.disabled = true;
@@ -1199,39 +1206,21 @@
           submitBookingLabel.textContent = 'Sending request...';
         }
 
-        const raw = new FormData(consultationForm);
-        const payload = {
-          caseId,
-          fullName: String(raw.get('fullName') || ''),
-          email: String(raw.get('email') || ''),
-          phone: String(raw.get('phone') || ''),
-          preferredLang: String(raw.get('preferredLang') || ''),
-          timeSlot: String(raw.get('timeSlot') || ''),
-          symptoms: String(raw.get('symptoms') || ''),
-          consent: raw.get('consent') ? 'yes' : 'no',
-          _subject: `New Homeopathy Consultation Request (${caseId})`,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: String(raw.get('_honey') || ''),
-        };
-
         const controller = new AbortController();
         const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
         try {
-          const response = await fetch('https://formsubmit.co/ajax/touchandchill111@gmail.com', {
+          const response = await fetch('/', {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
+              'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: JSON.stringify(payload),
+            body: new URLSearchParams(new FormData(consultationForm)).toString(),
             signal: controller.signal,
           });
 
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok || String(data.success) !== 'true') {
-            throw new Error(typeof data.message === 'string' && data.message ? data.message : 'Form submission failed');
+          if (!response.ok) {
+            throw new Error('Form submission failed');
           }
 
           if (caseIdPreview) {
@@ -1249,14 +1238,9 @@
           }
         } catch (err) {
           if (bookingError) {
-            if (err instanceof Error && err.name === 'AbortError') {
-              bookingError.textContent = 'The request timed out. Please try again or email touchandchill111@gmail.com directly.';
-            } else {
-              const message = err instanceof Error ? err.message : '';
-              bookingError.textContent = message.toLowerCase().includes('activation')
-                ? 'This form is awaiting email activation at touchandchill111@gmail.com. Please activate the FormSubmit email link first, or contact touchandchill111@gmail.com directly.'
-                : "We couldn't submit your request right now. Please try again or email touchandchill111@gmail.com directly.";
-            }
+            bookingError.textContent = err instanceof Error && err.name === 'AbortError'
+              ? 'The request timed out. Please try again or email touchandchill111@gmail.com directly.'
+              : "We couldn't submit your request right now. Please try again or email touchandchill111@gmail.com directly.";
             bookingError.classList.remove('hidden');
           }
         } finally {
@@ -1277,6 +1261,9 @@
         if (consultationForm) {
           consultationForm.reset();
           consultationForm.classList.remove('hidden');
+        }
+        if (caseIdInput) {
+          caseIdInput.value = '';
         }
         if (bookingError) {
           bookingError.classList.add('hidden');
